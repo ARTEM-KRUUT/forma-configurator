@@ -1,0 +1,194 @@
+{
+  "id": "studio-30",
+  "code": "FORMA S",
+  "title": "Студия",
+  "subtitle": "Светлая квартира с двумя окнами, кухней-нишей и местом под шкафы",
+  "floorInfo": "Для 1–2 человек · потолки 2,7 м",
+  "area": 30.2,
+  "basePrice": 1950000,
+  "wallHeight": 2.7,
+  "shell": {
+    "walls": [
+      {
+        "id": "north",
+        "from": [0, 0],
+        "to": [5.6, 0],
+        "thickness": 0.3,
+        "openings": [
+          { "type": "window", "offset": 0.6, "width": 1.5, "sill": 0.8, "height": 1.5 },
+          { "type": "window", "offset": 3.5, "width": 1.5, "sill": 0.8, "height": 1.5 }
+        ]
+      },
+      { "id": "east", "from": [5.6, 0], "to": [5.6, 5.4], "thickness": 0.3 },
+      {
+        "id": "south",
+        "from": [0, 5.4],
+        "to": [5.6, 5.4],
+        "thickness": 0.3,
+        "openings": [
+          { "type": "door", "offset": 3.8, "width": 1.0, "height": 2.1, "entrance": true }
+        ]
+      },
+      { "id": "west", "from": [0, 0], "to": [0, 5.4], "thickness": 0.3 }
+    ]
+  },
+  "layouts": [
+    {
+      "id": "open",
+      "title": "Свободная студия",
+      "description": "Единое жилое пространство 19 м² с двумя окнами",
+      "price": 0,
+      "rooms": [
+        {
+          "id": "studio",
+          "title": "Жилая зона и кухня",
+          "polygon": [[0, 0], [5.6, 0], [5.6, 3.4], [0, 3.4]],
+          "viewpoint": [2.8, 2.05],
+          "lookAt": [4.2, 1.0]
+        },
+        {
+          "id": "hall",
+          "title": "Прихожая",
+          "polygon": [[2.2, 3.4], [5.6, 3.4], [5.6, 5.4], [2.2, 5.4]],
+          "viewpoint": [3.5, 4.4],
+          "lookAt": [3.0, 1.8]
+        },
+        {
+          "id": "bath",
+          "title": "Санузел",
+          "polygon": [[0, 3.4], [2.2, 3.4], [2.2, 5.4], [0, 5.4]],
+          "viewpoint": [1.75, 4.35],
+          "lookAt": [0.55, 4.4],
+          "wet": true
+        }
+      ],
+      "walls": [
+        { "id": "bath-north", "from": [0, 3.4], "to": [2.2, 3.4], "thickness": 0.12 },
+        {
+          "id": "bath-east",
+          "from": [2.2, 3.4],
+          "to": [2.2, 5.4],
+          "thickness": 0.12,
+          "openings": [{ "type": "door", "offset": 0.6, "width": 0.8, "height": 2.1 }]
+        },
+        {
+          "id": "hall-north",
+          "from": [2.2, 3.4],
+          "to": [5.6, 3.4],
+          "thickness": 0.12,
+          "openings": [{ "type": "opening", "offset": 0.4, "width": 1.3, "height": 2.2 }]
+        }
+      ],
+      "kitchen": {
+        "linear": {
+          "runs": [{ "from": [0.15, 3.34], "to": [2.15, 3.34], "facing": [0, -1] }]
+        },
+        "corner": {
+          "runs": [
+            { "from": [0.15, 3.34], "to": [2.15, 3.34], "facing": [0, -1] },
+            { "from": [0.15, 1.84], "to": [0.15, 2.74], "facing": [1, 0] }
+          ]
+        }
+      },
+      "furniture": [
+        { "type": "bed", "at": [4.45, 1.05], "size": [1.4, 2.0, 0.5], "rotation": 90 },
+        { "type": "cabinet", "at": [5.15, 2.6], "size": [0.55, 1.2, 2.2] },
+        { "type": "table", "at": [1.35, 0.8], "size": [1.0, 0.65, 0.75] },
+        { "type": "cabinet", "at": [5.15, 4.35], "size": [0.55, 1.3, 2.3] },
+        { "type": "bathtub", "at": [0.55, 4.4], "size": [0.7, 1.6, 0.55] },
+        { "type": "toilet", "at": [1.3, 4.98], "size": [0.38, 0.54, 0.45] },
+        { "type": "sink", "at": [1.3, 3.74], "size": [0.55, 0.4, 0.85] }
+      ],
+      "focus": {
+        "doors": { "target": [2.2, 4.4], "from": [3.5, 4.4], "distance": 9 },
+        "kitchen": { "target": [1.15, 3.05], "from": [2.5, 1.95] }
+      }
+    },
+    {
+      "id": "zoned",
+      "title": "Со спальной зоной",
+      "description": "Отдельная спальня 7,8 м² за перегородкой и кухня-гостиная 11,2 м²",
+      "price": 90000,
+      "rooms": [
+        {
+          "id": "living",
+          "title": "Кухня-гостиная",
+          "polygon": [[0, 0], [3.3, 0], [3.3, 3.4], [0, 3.4]],
+          "viewpoint": [1.65, 2.0],
+          "lookAt": [1.2, 0.8]
+        },
+        {
+          "id": "bedroom",
+          "title": "Спальня",
+          "polygon": [[3.3, 0], [5.6, 0], [5.6, 3.4], [3.3, 3.4]],
+          "viewpoint": [4.45, 2.65],
+          "lookAt": [4.45, 1.0]
+        },
+        {
+          "id": "hall",
+          "title": "Прихожая",
+          "polygon": [[2.2, 3.4], [5.6, 3.4], [5.6, 5.4], [2.2, 5.4]],
+          "viewpoint": [3.5, 4.4],
+          "lookAt": [2.8, 2.2]
+        },
+        {
+          "id": "bath",
+          "title": "Санузел",
+          "polygon": [[0, 3.4], [2.2, 3.4], [2.2, 5.4], [0, 5.4]],
+          "viewpoint": [1.75, 4.35],
+          "lookAt": [0.55, 4.4],
+          "wet": true
+        }
+      ],
+      "walls": [
+        { "id": "bath-north", "from": [0, 3.4], "to": [2.2, 3.4], "thickness": 0.12 },
+        {
+          "id": "bath-east",
+          "from": [2.2, 3.4],
+          "to": [2.2, 5.4],
+          "thickness": 0.12,
+          "openings": [{ "type": "door", "offset": 0.6, "width": 0.8, "height": 2.1 }]
+        },
+        {
+          "id": "hall-living",
+          "from": [2.2, 3.4],
+          "to": [3.3, 3.4],
+          "thickness": 0.12,
+          "openings": [{ "type": "opening", "offset": 0.12, "width": 0.86, "height": 2.2 }]
+        },
+        {
+          "id": "bedroom-south",
+          "from": [3.3, 3.4],
+          "to": [5.6, 3.4],
+          "thickness": 0.12,
+          "openings": [{ "type": "door", "offset": 0.35, "width": 0.8, "height": 2.1 }]
+        },
+        { "id": "bedroom-west", "from": [3.3, 0], "to": [3.3, 3.4], "thickness": 0.12 }
+      ],
+      "kitchen": {
+        "linear": {
+          "runs": [{ "from": [0.15, 3.34], "to": [2.15, 3.34], "facing": [0, -1] }]
+        },
+        "corner": {
+          "runs": [
+            { "from": [0.15, 3.34], "to": [2.15, 3.34], "facing": [0, -1] },
+            { "from": [0.15, 1.84], "to": [0.15, 2.74], "facing": [1, 0] }
+          ]
+        }
+      },
+      "furniture": [
+        { "type": "bed", "at": [4.45, 1.1], "size": [1.4, 2.0, 0.5], "rotation": 90 },
+        { "type": "sofa", "at": [2.75, 1.3], "size": [1.4, 0.78, 0.8], "rotation": 90 },
+        { "type": "table", "at": [1.2, 0.8], "size": [0.9, 0.6, 0.75] },
+        { "type": "cabinet", "at": [5.15, 4.35], "size": [0.55, 1.3, 2.3] },
+        { "type": "bathtub", "at": [0.55, 4.4], "size": [0.7, 1.6, 0.55] },
+        { "type": "toilet", "at": [1.3, 4.98], "size": [0.38, 0.54, 0.45] },
+        { "type": "sink", "at": [1.3, 3.74], "size": [0.55, 0.4, 0.85] }
+      ],
+      "focus": {
+        "doors": { "target": [2.9, 3.9], "from": [3.5, 4.4], "distance": 9 },
+        "kitchen": { "target": [1.15, 3.05], "from": [1.65, 2.0] }
+      }
+    }
+  ]
+}

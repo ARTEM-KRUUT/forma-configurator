@@ -1,0 +1,54 @@
+{
+  "groups": {
+    "floor": {
+      "title": "Пол",
+      "focus": "floor",
+      "options": [
+        { "id": "oak-light", "title": "Светлый дуб", "description": "Ламинат, 33 класс", "price": 0, "color": "#d9c7a8", "texture": "planks" },
+        { "id": "oak-warm", "title": "Тёплый дуб", "description": "Инженерная доска", "price": 85000, "color": "#b4875a", "texture": "planks" },
+        { "id": "stone-grey", "title": "Серый камень", "description": "Керамогранит 60×60", "price": 140000, "color": "#8f9193", "texture": "tiles" }
+      ]
+    },
+    "walls": {
+      "title": "Цвет стен",
+      "focus": "walls",
+      "options": [
+        { "id": "white", "title": "Белый", "price": 0, "color": "#f3f2ee" },
+        { "id": "cream", "title": "Тёплый бежевый", "price": 0, "color": "#e6dbc8" },
+        { "id": "sage", "title": "Шалфей", "price": 15000, "color": "#bcc7b4" },
+        { "id": "graphite", "title": "Графит", "price": 25000, "color": "#7b7f84" }
+      ]
+    },
+    "doors": {
+      "title": "Двери",
+      "focus": "doors",
+      "options": [
+        { "id": "white", "title": "Белые", "description": "Гладкая эмаль", "price": 0, "color": "#f5f4f1" },
+        { "id": "walnut", "title": "Орех", "description": "Натуральный шпон", "price": 48000, "color": "#6f4e37" }
+      ]
+    },
+    "kitchenLayout": {
+      "title": "Расстановка",
+      "focus": "kitchen",
+      "options": [
+        { "id": "linear", "title": "Линейная", "description": "Вдоль одной стены, 2,6 м", "price": 0, "color": "#d6d6d2" },
+        { "id": "corner", "title": "Угловая", "description": "Две стены, 3,9 м", "price": 85000, "color": "#d6d6d2" }
+      ]
+    },
+    "kitchenFronts": {
+      "title": "Цвет фасадов",
+      "focus": "kitchenFronts",
+      "options": [
+        { "id": "white", "title": "Белые", "price": 0, "color": "#f1f0ec" },
+        { "id": "olive", "title": "Оливковые", "price": 30000, "color": "#7d8466" },
+        { "id": "graphite", "title": "Графитовые", "price": 30000, "color": "#4c4f54" }
+      ]
+    }
+  },
+  "packages": [
+    { "id": "light", "title": "Светлый", "description": "Светлый дуб, белые стены и двери", "floor": "oak-light", "walls": "white", "doors": "white" },
+    { "id": "warm", "title": "Тёплый", "description": "Тёплый дуб, бежевые стены, двери под орех", "floor": "oak-warm", "walls": "cream", "doors": "walnut" },
+    { "id": "dark", "title": "Тёмный", "description": "Серый камень, графитовые стены, двери под орех", "floor": "stone-grey", "walls": "graphite", "doors": "walnut" }
+  ],
+  "wetFloor": { "color": "#c9cbc8", "texture": "tiles" }
+}
