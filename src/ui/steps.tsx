@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { getApartment, getLayout, options, steps } from '../config'
 import type { GroupId, StepId } from '../config/types'
+import { downloadApartmentDxf } from '../lib/dxfExport'
 import { polygonArea } from '../lib/geometry'
 import { calcPrice, formatArea, formatPrice, formatSurcharge, isPackageModified, packagePrice } from '../lib/price'
 import { useConfigStore } from '../store/configStore'
 import { log } from '../store/logStore'
-import { PrinterIcon } from './icons'
+import { PlanIcon, PrinterIcon } from './icons'
 import { OptionCard, Swatch } from './OptionCard'
 import { PlanSvg } from './PlanSvg'
 
@@ -314,12 +315,37 @@ function SummaryStep() {
       <div className="mt-3 flex flex-col gap-2">
         <button
           type="button"
-          onClick={handlePrint}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-white text-[14px] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+          onClick={() => {
+            log('tech_album_click')
+            useConfigStore.getState().openTechAlbum()
+          }}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-accent bg-accent-soft/40 px-3 py-2 text-center text-[14px] font-medium leading-snug text-accent transition-colors hover:bg-accent-soft"
         >
-          <PrinterIcon width="18" height="18" />
-          Скачать смету в PDF
+          <PrinterIcon width="18" height="18" className="shrink-0" />
+          <span>Альбом рабочей документации (PDF)</span>
         </button>
+        <button
+          type="button"
+          onClick={handlePrint}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-center text-[14px] font-medium leading-snug text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          <PrinterIcon width="18" height="18" className="shrink-0" />
+          <span>Скачать смету в PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            log('dxf_export_click')
+            downloadApartmentDxf(apartment, layout, selection)
+          }}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-center text-[14px] font-medium leading-snug text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          <PlanIcon width="18" height="18" className="shrink-0" />
+          <span>Скачать чертёж (.dxf)</span>
+        </button>
+        <p className="px-1 text-center text-[11px] leading-snug text-muted">
+          Формат DXF R12 напрямую открывается в AutoCAD, NanoCAD и ArchiCAD
+        </p>
       </div>
     </>
   )

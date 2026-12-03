@@ -1,10 +1,12 @@
 import { useConfigStore } from './store/configStore'
+import { BlueprintImporter } from './ui/BlueprintImporter'
 import { BottomSheet } from './ui/BottomSheet'
 import { CatalogScreen } from './ui/CatalogScreen'
 import { DebugPanel } from './ui/DebugPanel'
 import { SidePanel } from './ui/Panel'
 import { PrintSheet } from './ui/PrintSheet'
 import { SceneArea } from './ui/SceneArea'
+import { TechAlbum } from './ui/TechAlbum'
 import { ConsultModal } from './ui/site/ConsultModal'
 import { ContactsPage } from './ui/site/ContactsPage'
 import { HomePage } from './ui/site/HomePage'
@@ -32,6 +34,7 @@ function SitePageView({ page }: { page: 'home' | 'portfolio' | 'services' | 'stu
 
 export function App() {
   const page = useConfigStore((s) => s.page)
+  const techAlbumOpen = useConfigStore((s) => s.techAlbumOpen)
   const mobile = useIsMobile()
 
   if (page === 'configurator') {
@@ -54,8 +57,20 @@ export function App() {
             <SidePanel />
           </div>
         )}
-        <PrintSheet />
+        {techAlbumOpen ? <TechAlbum /> : <PrintSheet />}
         <ConsultModal />
+      </>
+    )
+  }
+
+  if (page === 'import') {
+    return (
+      <>
+        <BlueprintImporter />
+        <ConsultModal />
+        <div className="pointer-events-none fixed bottom-3 right-3 z-30">
+          <DebugPanel />
+        </div>
       </>
     )
   }

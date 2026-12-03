@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { apartmentList, getApartment, options } from '../config'
 import { getBounds } from '../lib/geometry'
 import { calcPrice, formatPrice } from '../lib/price'
@@ -10,6 +12,34 @@ import { Floors } from './Floors'
 import { Furniture } from './Furniture'
 import { Kitchen } from './Kitchen'
 import { Walls } from './Walls'
+
+function PbrEnvironment() {
+  const { gl, scene } = useThree()
+
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    pmrem.compileEquirectangularShader()
+    const envScene = new RoomEnvironment()
+    const envRT = pmrem.fromScene(envScene, 0.04)
+    const prevEnv = scene.environment
+    const prevIntensity = scene.environmentIntensity
+
+    scene.environment = envRT.texture
+    scene.environmentIntensity = 0.55
+
+    return () => {
+      if (scene.environment === envRT.texture) {
+        scene.environment = prevEnv
+        scene.environmentIntensity = prevIntensity
+      }
+      envRT.dispose()
+      envScene.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+
+  return null
+}
 
 export function HeroShowcase3D({ className = '' }: { className?: string }) {
   const [aptId, setAptId] = useState('two-room-55')
@@ -54,19 +84,26 @@ export function HeroShowcase3D({ className = '' }: { className?: string }) {
       className={`relative overflow-hidden rounded-2xl border border-line bg-[#efede8] shadow-[0_20px_50px_rgba(13,27,42,0.10)] ${className}`}
     >
       <Canvas
-        shadows
-        flat
+        shadows="soft"
         dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          preserveDrawingBuffer: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
         camera={{ fov: 38, near: 0.1, far: 100, position: [11.5, 10, 12.5] }}
         style={{ touchAction: 'none' }}
       >
         <color attach="background" args={['#efede8']} />
-        <ambientLight intensity={0.75} />
-        <hemisphereLight args={['#ffffff', '#d5d1c8', 0.8]} />
+        <PbrEnvironment />
+        <ambientLight intensity={0.22} />
+        <hemisphereLight args={['#fffaf2', '#cbc5b9', 0.58]} />
         <directionalLight
           castShadow
           position={[9, 15, 11]}
-          intensity={1.15}
+          intensity={1.45}
+          color="#fff2dc"
           shadow-mapSize={[2048, 2048]}
           shadow-bias={-0.0004}
           shadow-normalBias={0.02}
@@ -74,16 +111,23 @@ export function HeroShowcase3D({ className = '' }: { className?: string }) {
           shadow-camera-right={12}
           shadow-camera-top={12}
           shadow-camera-bottom={-12}
+          shadow-camera-near={1}
+          shadow-camera-far={40}
         />
+        <directionalLight position={[-8, 9, -7]} intensity={0.42} color="#e5eef8" />
 
         <group key={apt.id} position={[-bounds.cx, 0, -bounds.cz]}>
           <mesh position={[bounds.cx, -0.125, bounds.cz]} receiveShadow>
             <boxGeometry args={[bounds.w + 0.65, 0.22, bounds.d + 0.65]} />
-            <meshStandardMaterial color="#d6d8d4" roughness={0.95} />
+            <meshStandardMaterial color="#dcdad3" roughness={0.88} envMapIntensity={0.35} />
+          </mesh>
+          <mesh position={[bounds.cx, -0.24, bounds.cz]}>
+            <boxGeometry args={[bounds.w + 0.45, 0.02, bounds.d + 0.45]} />
+            <meshStandardMaterial color="#9da09b" roughness={0.88} envMapIntensity={0.3} />
           </mesh>
           <mesh position={[bounds.cx, -0.3, bounds.cz]}>
             <boxGeometry args={[bounds.w + 0.35, 0.12, bounds.d + 0.35]} />
-            <meshStandardMaterial color="#adb1ae" roughness={1} />
+            <meshStandardMaterial color="#b6b8b3" roughness={0.88} envMapIntensity={0.3} />
           </mesh>
 
           <Floors apartmentId={apt.id} layout={layout} floor={floorOpt} options={options} />

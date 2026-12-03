@@ -95,6 +95,10 @@ export interface ApartmentDef {
   area: number
   basePrice: number
   wallHeight: number
+  /** происхождение объекта для импортированных планов */
+  source?: 'builtin' | 'dxf' | 'dwg' | 'trace'
+  createdAt?: string
+  baseLayoutId?: string
   /** наружные стены, общие для всех планировок */
   shell: { walls: WallDef[] }
   layouts: LayoutDef[]

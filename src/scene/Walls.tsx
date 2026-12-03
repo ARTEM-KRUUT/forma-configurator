@@ -1,29 +1,44 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { ApartmentDef, LayoutDef, Vec2 } from '../config/types'
 import { buildWall, getBounds, roomAt, type BuiltWall, type PieceKind, type WallPiece } from '../lib/geometry'
+import { getWallPbrMaps } from '../lib/textures'
 import { useCameraStore } from '../store/cameraStore'
 
 /** До этой высоты срезаются стены, которые загораживают обзор. */
 const CUT_HEIGHT = 0.15
+const BASEBOARD_THICKNESS = 0.016
+const BASEBOARD_HEIGHT = 0.075
+const BASEBOARD_Y_OFFSET = 0.002
+
 const unitBox = new THREE.BoxGeometry(1, 1, 1)
-const capMaterial = new THREE.MeshStandardMaterial({ color: '#4a4d51', roughness: 1 })
-const frameMaterial = new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 })
-const sillMaterial = new THREE.MeshStandardMaterial({ color: '#f0efe9', roughness: 0.7 })
-const handleMaterial = new THREE.MeshStandardMaterial({ color: '#6f7479', roughness: 0.35, metalness: 0.45 })
-const entranceMaterial = new THREE.MeshStandardMaterial({ color: '#5a5d62', roughness: 0.7 })
-const glassMaterial = new THREE.MeshStandardMaterial({
+const capMaterial = new THREE.MeshStandardMaterial({ color: '#4a4d51', roughness: 0.92 })
+const frameMaterial = new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.45, envMapIntensity: 0.5 })
+const sillMaterial = new THREE.MeshStandardMaterial({ color: '#f0efe9', roughness: 0.45, envMapIntensity: 0.5 })
+const handleMaterial = new THREE.MeshStandardMaterial({
+  color: '#9ca2a8',
+  roughness: 0.22,
+  metalness: 0.85,
+  envMapIntensity: 1.0,
+})
+const entranceMaterial = new THREE.MeshStandardMaterial({ color: '#5a5d62', roughness: 0.58, envMapIntensity: 0.45 })
+const glassMaterial = new THREE.MeshPhysicalMaterial({
   color: '#c3dbe8',
   transparent: true,
-  opacity: 0.35,
-  roughness: 0.2,
+  opacity: 0.28,
+  roughness: 0.08,
+  metalness: 0.1,
+  envMapIntensity: 1.2,
+  clearcoat: 0.7,
+  clearcoatRoughness: 0.06,
   depthWrite: false,
 })
 
 interface Materials {
   wall: THREE.Material[]
   leaf: THREE.Material
+  baseboard: THREE.Material
 }
 
 function materialFor(kind: PieceKind, m: Materials): THREE.Material | THREE.Material[] {
@@ -46,6 +61,12 @@ interface DoorMeta {
   doorNormal: Vec2
 }
 
+interface BaseboardPiece {
+  x: number
+  w: number
+  z: number
+}
+
 function getDoorMeta(piece: WallPiece, layout: LayoutDef): DoorMeta | null {
   if (!piece.doorMid || !piece.doorNormal) return null
   const [mx, mz] = piece.doorMid
@@ -64,6 +85,25 @@ function getDoorMeta(piece: WallPiece, layout: LayoutDef): DoorMeta | null {
   }
 }
 
+function buildBaseboards(wall: BuiltWall): BaseboardPiece[] {
+  const localZ: Vec2 = [Math.sin(wall.angle), Math.cos(wall.angle)]
+  const outwardSign = localZ[0] * wall.normal[0] + localZ[1] * wall.normal[1] >= 0 ? 1 : -1
+  const zSigns: (1 | -1)[] = wall.exterior ? [-outwardSign as 1 | -1] : [-1, 1]
+
+  const result: BaseboardPiece[] = []
+  for (const piece of wall.pieces) {
+    if (piece.kind !== 'wall' || piece.y0 >= 0.05 || piece.w <= 0.08) continue
+    for (const zSign of zSigns) {
+      result.push({
+        x: piece.x,
+        w: piece.w,
+        z: zSign * (piece.depth / 2 + BASEBOARD_THICKNESS / 2),
+      })
+    }
+  }
+  return result
+}
+
 function Wall({
   wall,
   layout,
@@ -76,9 +116,11 @@ function Wall({
   materials: Materials
 }) {
   const meshes = useRef<(THREE.Mesh | null)[]>([])
+  const baseboardMeshes = useRef<(THREE.Mesh | null)[]>([])
   // 0 — стена в полный рост, 1 — срезана; open: 0 — закрыта, 1 — распахнута в режиме «Внутри».
   const cut = useRef({ wall: 1, plan: 0, open: 0 })
   const doorMeta = useMemo(() => wall.pieces.map((p) => getDoorMeta(p, layout)), [wall.pieces, layout])
+  const baseboards = useMemo(() => buildBaseboards(wall), [wall])
 
   useFrame((state, dt) => {
     const mode = useCameraStore.getState().mode
@@ -128,6 +170,20 @@ function Wall({
         mesh.position.set(piece.x, piece.y0 + h / 2, 0)
         mesh.rotation.y = 0
       }
+    })
+
+    const bbHeight = BASEBOARD_HEIGHT * (1 - c.plan)
+    const bbVisible = c.plan <= 0.5 && bbHeight >= 0.005
+    baseboards.forEach((bb, i) => {
+      const mesh = baseboardMeshes.current[i]
+      if (!mesh) return
+      if (!bbVisible) {
+        mesh.visible = false
+        return
+      }
+      mesh.visible = true
+      mesh.scale.set(bb.w, bbHeight, BASEBOARD_THICKNESS)
+      mesh.position.set(bb.x, BASEBOARD_Y_OFFSET + bbHeight / 2, bb.z)
     })
   })
 
@@ -192,6 +248,17 @@ function Wall({
           />
         )
       })}
+      {baseboards.map((_, i) => (
+        <mesh
+          key={`bb-${i}`}
+          ref={(m) => {
+            baseboardMeshes.current[i] = m
+          }}
+          geometry={unitBox}
+          material={materials.baseboard}
+          receiveShadow
+        />
+      ))}
     </group>
   )
 }
@@ -214,13 +281,41 @@ export function Walls({ apartment, layout, wallColor, doorColor }: WallsProps) {
   }, [apartment, layout])
 
   const materials = useMemo<Materials>(() => {
-    const side = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.95 })
+    const wallMaps = getWallPbrMaps()
+    const side = new THREE.MeshStandardMaterial({
+      color: wallColor,
+      bumpMap: wallMaps.bumpMap,
+      bumpScale: 0.002,
+      roughnessMap: wallMaps.roughnessMap,
+      roughness: 0.9,
+      envMapIntensity: 0.4,
+    })
+
+    const bbColor = new THREE.Color(doorColor)
+    const hsl = { h: 0, s: 0, l: 0 }
+    bbColor.getHSL(hsl)
+    if (hsl.l > 0.75) {
+      bbColor.set('#efeee9')
+    } else {
+      bbColor.offsetHSL(0, -0.05, 0.06)
+    }
+
     // порядок граней бокса: +x, -x, +y, -y, +z, -z — верхний торец тёмный, как на чертеже
     return {
       wall: [side, side, capMaterial, side, side, side],
-      leaf: new THREE.MeshStandardMaterial({ color: doorColor, roughness: 0.6 }),
+      leaf: new THREE.MeshStandardMaterial({ color: doorColor, roughness: 0.52, envMapIntensity: 0.45 }),
+      baseboard: new THREE.MeshStandardMaterial({ color: bbColor, roughness: 0.5, envMapIntensity: 0.45 }),
     }
   }, [wallColor, doorColor])
+
+  useEffect(() => {
+    return () => {
+      const side = materials.wall[0]
+      side?.dispose()
+      materials.leaf.dispose()
+      materials.baseboard.dispose()
+    }
+  }, [materials])
 
   return (
     <group>

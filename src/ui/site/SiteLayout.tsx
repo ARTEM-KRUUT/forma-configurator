@@ -8,6 +8,7 @@ const NAV_ITEMS: { page: SitePage; label: string }[] = [
   { page: 'home', label: 'Главная' },
   { page: 'portfolio', label: 'Портфолио' },
   { page: 'services', label: 'Услуги и этапы' },
+  { page: 'import', label: 'Импорт чертежа' },
   { page: 'studio', label: 'О бюро' },
   { page: 'contacts', label: 'Контакты' },
 ]
@@ -55,7 +56,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             </span>
           </button>
 
-          <nav aria-label="Основная навигация" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Основная навигация" className="hidden items-center gap-4 xl:gap-6 lg:flex">
             {NAV_ITEMS.map((item) => {
               const active = page === item.page
               return (
@@ -63,7 +64,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   key={item.page}
                   type="button"
                   onClick={() => handleNav(item.page)}
-                  className={`relative flex h-16 cursor-pointer items-center text-sm font-medium transition-colors duration-150 ${
+                  className={`relative flex h-16 shrink-0 cursor-pointer items-center whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
                     active ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >

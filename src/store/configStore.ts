@@ -1,13 +1,32 @@
 import { create } from 'zustand'
-import { apartments, defaultApartmentId, getApartment, options, steps } from '../config'
-import type { GroupId, Selection, StepId } from '../config/types'
+import {
+  defaultApartmentId,
+  getApartment,
+  getCustomApartments,
+  hasApartment,
+  options,
+  registerCustomApartment,
+  steps,
+  unregisterCustomApartment,
+} from '../config'
+import type { ApartmentDef, GroupId, Selection, StepId } from '../config/types'
+import { captureSceneSnapshot } from '../scene/snapshotApi'
 import { useCameraStore } from './cameraStore'
 import { log } from './logStore'
 
 export type SelectionKey = keyof Selection
-export type SitePage = 'home' | 'portfolio' | 'services' | 'studio' | 'contacts' | 'catalog' | 'configurator'
+export type SitePage = 'home' | 'portfolio' | 'services' | 'studio' | 'contacts' | 'catalog' | 'configurator' | 'import'
 
-const HASH_PAGES = new Set<SitePage>(['home', 'portfolio', 'services', 'studio', 'contacts', 'catalog', 'configurator'])
+const HASH_PAGES = new Set<SitePage>([
+  'home',
+  'portfolio',
+  'services',
+  'studio',
+  'contacts',
+  'catalog',
+  'configurator',
+  'import',
+])
 
 /** На каком шаге меняется каждое поле выбора. */
 const STEP_OF: Record<SelectionKey | 'package', StepId> = {
@@ -23,6 +42,7 @@ const STEP_OF: Record<SelectionKey | 'package', StepId> = {
 interface ConfigState {
   page: SitePage
   apartmentId: string
+  customApartments: ApartmentDef[]
   selection: Selection
   packageId: string
   stepIndex: number
@@ -31,12 +51,18 @@ interface ConfigState {
   submitted: boolean
   consultOpen: boolean
   consultContext: string | null
+  techAlbumOpen: boolean
+  lastSnapshot: string | null
   navigate: (page: SitePage) => void
   selectApartment: (apartmentId: string) => void
   openPreset: (apartmentId: string, layoutId?: string, packageId?: string) => void
   openCatalog: () => void
   openConsult: (context?: string) => void
   closeConsult: () => void
+  openTechAlbum: () => void
+  closeTechAlbum: () => void
+  addCustomApartment: (apt: ApartmentDef, openIn3D?: boolean) => void
+  removeCustomApartment: (id: string) => void
   select: (key: SelectionKey, optionId: string) => void
   selectPackage: (packageId: string) => void
   goToStep: (index: number, source: string) => void
@@ -63,7 +89,7 @@ function syncHash(page: SitePage) {
 function initialBoot(): { page: SitePage; apartmentId: string } {
   if (typeof location !== 'undefined') {
     const param = new URLSearchParams(location.search).get('apartment')
-    if (param && param in apartments) {
+    if (param && hasApartment(param)) {
       return { page: 'configurator', apartmentId: param }
     }
     const hashPage = parseHashPage()
@@ -117,17 +143,20 @@ const boot = initialBoot()
 export const useConfigStore = create<ConfigState>((set, get) => ({
   page: boot.page,
   apartmentId: boot.apartmentId,
+  customApartments: getCustomApartments(),
   ...initialSelection(boot.apartmentId),
   stepIndex: 0,
   maxStep: 0,
   submitted: false,
   consultOpen: false,
   consultContext: null,
+  techAlbumOpen: false,
+  lastSnapshot: null,
 
   navigate: (page) => {
     log('page_navigate', { from: get().page, to: page })
     syncHash(page)
-    set({ page })
+    set({ page, techAlbumOpen: false })
   },
 
   selectApartment: (apartmentId) => {
@@ -142,6 +171,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       stepIndex: 0,
       maxStep: 0,
       submitted: false,
+      techAlbumOpen: false,
     })
     log('step_enter', { source: 'catalog' })
     useCameraStore.getState().resetForApartment()
@@ -168,6 +198,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
       stepIndex: 0,
       maxStep: 0,
       submitted: false,
+      techAlbumOpen: false,
     })
     log('step_enter', { source: 'preset' })
     useCameraStore.getState().resetForApartment()
@@ -176,7 +207,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   openCatalog: () => {
     log('catalog_open')
     syncHash('catalog')
-    set({ page: 'catalog' })
+    set({ page: 'catalog', techAlbumOpen: false })
   },
 
   openConsult: (context) => {
@@ -186,6 +217,60 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
 
   closeConsult: () => {
     set({ consultOpen: false })
+  },
+
+  openTechAlbum: () => {
+    const snap = captureSceneSnapshot()
+    log('tech_album_open', { hasSnapshot: Boolean(snap) })
+    set({ techAlbumOpen: true, lastSnapshot: snap })
+  },
+
+  closeTechAlbum: () => {
+    set({ techAlbumOpen: false })
+  },
+
+  addCustomApartment: (apt, openIn3D = true) => {
+    registerCustomApartment(apt)
+    const customApartments = getCustomApartments()
+    log('apartment_import', { apartmentId: apt.id, source: apt.source ?? 'dxf', rooms: apt.layouts[0]?.rooms.length ?? 0 })
+    if (!openIn3D) {
+      set({ customApartments })
+      return
+    }
+    clearPrevious()
+    syncHash('configurator')
+    set({
+      customApartments,
+      page: 'configurator',
+      apartmentId: apt.id,
+      ...initialSelection(apt.id),
+      stepIndex: 0,
+      maxStep: 0,
+      submitted: false,
+      techAlbumOpen: false,
+    })
+    log('step_enter', { source: 'import' })
+    useCameraStore.getState().resetForApartment()
+  },
+
+  removeCustomApartment: (id) => {
+    unregisterCustomApartment(id)
+    const customApartments = getCustomApartments()
+    log('apartment_remove', { apartmentId: id })
+    if (get().apartmentId === id) {
+      clearPrevious()
+      set({
+        customApartments,
+        apartmentId: defaultApartmentId,
+        ...initialSelection(defaultApartmentId),
+        stepIndex: 0,
+        maxStep: 0,
+        submitted: false,
+      })
+      useCameraStore.getState().resetForApartment()
+    } else {
+      set({ customApartments })
+    }
   },
 
   select: (key, optionId) => {

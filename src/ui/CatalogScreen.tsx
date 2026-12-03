@@ -38,7 +38,12 @@ export function CatalogScreen() {
   const page = useConfigStore((s) => s.page)
   const navigate = useConfigStore((s) => s.navigate)
   const selectApartment = useConfigStore((s) => s.selectApartment)
+  const customApartments = useConfigStore((s) => s.customApartments)
+  const removeCustomApartment = useConfigStore((s) => s.removeCustomApartment)
   const openConsult = useConfigStore((s) => s.openConsult)
+
+  const customIds = new Set(customApartments.map((a) => a.id))
+  const allApartments = [...apartmentList, ...customApartments]
 
   return (
     <div className="h-dvh w-full overflow-y-auto bg-surface text-ink">
@@ -103,30 +108,44 @@ export function CatalogScreen() {
           </div>
         </div>
 
-        <section aria-label="Доступные квартиры" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {apartmentList.map((apt) => {
+        <section aria-label="Доступные квартиры" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {allApartments.map((apt) => {
             const firstLayout = apt.layouts[0]
-            const firstKitchen = firstLayout.kitchen.linear ?? Object.values(firstLayout.kitchen)[0]
+            const firstKitchen = firstLayout
+              ? (firstLayout.kitchen.linear ?? Object.values(firstLayout.kitchen)[0])
+              : undefined
+            const isCustom =
+              apt.source === 'dxf' || apt.source === 'dwg' || apt.source === 'trace' || customIds.has(apt.id)
+            const sourceLabel =
+              apt.source === 'dwg' ? 'DWG-чертёж' : apt.source === 'trace' ? 'План-трассировка' : 'DXF-чертёж'
             return (
               <article
                 key={apt.id}
                 className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="flex h-48 w-full items-center justify-center rounded-xl border border-line/70 bg-surface p-4">
-                  <PlanSvg
-                    apartment={apt}
-                    layout={firstLayout}
-                    kitchenRuns={firstKitchen?.runs}
-                    padding={0.45}
-                    className="h-full w-full"
-                  />
+                  {firstLayout && (
+                    <PlanSvg
+                      apartment={apt}
+                      layout={firstLayout}
+                      kitchenRuns={firstKitchen?.runs}
+                      padding={0.45}
+                      className="h-full w-full"
+                    />
+                  )}
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[12px]">
-                  {apt.code && (
+                  {isCustom ? (
                     <span className="rounded-md bg-navy px-2 py-0.5 font-medium text-white">
-                      {apt.code}
+                      {sourceLabel}
                     </span>
+                  ) : (
+                    apt.code && (
+                      <span className="rounded-md bg-navy px-2 py-0.5 font-medium text-white">
+                        {apt.code}
+                      </span>
+                    )
                   )}
                   {apt.floorInfo && (
                     <span className="rounded-md bg-surface px-2 py-0.5 font-medium text-ink">
@@ -154,24 +173,84 @@ export function CatalogScreen() {
                   ))}
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                   <div>
                     <span className="block text-[11px] text-muted">Ремонт под ключ</span>
                     <span className="text-lg font-semibold tabular-nums text-ink">
                       от {formatPrice(apt.basePrice)}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => selectApartment(apt.id)}
-                    className="h-11 shrink-0 cursor-pointer rounded-lg bg-navy px-4 text-[14px] font-medium text-white transition-colors hover:bg-navy-light"
-                  >
-                    Собрать в 3D
-                  </button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isCustom && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          removeCustomApartment(apt.id)
+                        }}
+                        className="h-11 shrink-0 cursor-pointer rounded-lg border border-line bg-white px-3 text-[13px] font-medium text-muted transition-colors hover:border-red-300 hover:text-red-700"
+                      >
+                        Удалить
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => selectApartment(apt.id)}
+                      className="h-11 shrink-0 cursor-pointer rounded-lg bg-navy px-4 text-[14px] font-medium text-white transition-colors hover:bg-navy-light"
+                    >
+                      Собрать в 3D
+                    </button>
+                  </div>
                 </div>
               </article>
             )
           })}
+
+          <article
+            onClick={() => navigate('import')}
+            className="flex cursor-pointer flex-col rounded-2xl border border-dashed border-accent/45 bg-white p-5 transition-colors hover:border-accent hover:bg-accent-soft/20"
+          >
+            <div className="flex h-48 w-full flex-col items-center justify-center rounded-xl border border-line/70 bg-surface p-4 text-center">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-xl font-medium text-accent">
+                +
+              </div>
+              <div className="mt-3 text-[13px] font-medium text-ink">Собственная планировка</div>
+              <div className="mt-1 text-[12px] text-muted">DWG / DXF из AutoCAD или трассировка плана</div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[12px]">
+              <span className="rounded-md bg-accent-soft px-2 py-0.5 font-medium text-accent">
+                Импорт чертежа
+              </span>
+              <span className="rounded-md bg-surface px-2 py-0.5 font-medium text-muted">
+                DWG / DXF / PNG / JPG
+              </span>
+            </div>
+
+            <h2 className="mt-3 text-xl font-semibold leading-tight text-ink">
+              + Загрузить свой чертёж (DWG / DXF / план)
+            </h2>
+            <p className="mt-1 text-[13px] leading-snug text-muted">
+              Загрузите бинарный DWG, DXF или обведите готовый план помещения, чтобы собрать 3D-модель, смету и альбом чертежей.
+            </p>
+
+            <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
+              <div>
+                <span className="block text-[11px] text-muted">Индивидуальный проект</span>
+                <span className="text-[14px] font-medium text-ink">Расчёт по вашим размерам</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  navigate('import')
+                }}
+                className="h-11 shrink-0 cursor-pointer rounded-lg bg-accent px-4 text-[14px] font-medium text-white transition-colors hover:bg-accent-dark"
+              >
+                Загрузить
+              </button>
+            </div>
+          </article>
         </section>
 
         <section

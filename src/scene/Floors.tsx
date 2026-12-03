@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { LayoutDef, OptionDef, OptionsConfig, RoomDef } from '../config/types'
-import { getFloorTexture } from '../lib/textures'
+import { getFloorPbrMaps } from '../lib/textures'
 import { useCameraStore } from '../store/cameraStore'
 
 /** Точка под курсором на полу в режиме «Внутри». Читается в FloorMarkers без ререндеров. */
@@ -20,7 +20,7 @@ function RoomFloor({ room, color, texture }: { room: RoomDef; color: string; tex
     return new THREE.ShapeGeometry(shape)
   }, [room])
 
-  const map = useMemo(() => getFloorTexture(texture, color), [texture, color])
+  const maps = useMemo(() => getFloorPbrMaps(texture, color), [texture, color])
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     const { mode, moveTo } = useCameraStore.getState()
@@ -48,7 +48,14 @@ function RoomFloor({ room, color, texture }: { room: RoomDef; color: string; tex
         floorHover.point = null
       }}
     >
-      <meshStandardMaterial map={map} roughness={0.85} />
+      <meshStandardMaterial
+        map={maps.map}
+        bumpMap={maps.bumpMap}
+        bumpScale={texture === 'tiles' ? 0.008 : 0.005}
+        roughnessMap={maps.roughnessMap}
+        roughness={texture === 'tiles' ? 0.68 : 0.62}
+        envMapIntensity={0.65}
+      />
     </mesh>
   )
 }

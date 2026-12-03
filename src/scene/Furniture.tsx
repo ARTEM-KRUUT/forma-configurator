@@ -9,16 +9,27 @@ import type { FurnitureDef, FurnitureType } from '../config/types'
 
 const box = new THREE.BoxGeometry(1, 1, 1)
 const materials = {
-  fabric: new THREE.MeshStandardMaterial({ color: '#b5b0a6', roughness: 1 }),
-  linen: new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 1 }),
-  accent: new THREE.MeshStandardMaterial({ color: '#9c988e', roughness: 0.95 }),
-  wood: new THREE.MeshStandardMaterial({ color: '#c2ad90', roughness: 0.8 }),
-  white: new THREE.MeshStandardMaterial({ color: '#f1f0ed', roughness: 0.5 }),
-  cabinet: new THREE.MeshStandardMaterial({ color: '#d5cfc3', roughness: 0.8 }),
-  grey: new THREE.MeshStandardMaterial({ color: '#8d9093', roughness: 0.6 }),
-  dark: new THREE.MeshStandardMaterial({ color: '#45484c', roughness: 0.6 }),
-  metal: new THREE.MeshStandardMaterial({ color: '#a5aaaf', roughness: 0.3, metalness: 0.5 }),
-  mirror: new THREE.MeshStandardMaterial({ color: '#dce6eb', roughness: 0.15, metalness: 0.25 }),
+  fabric: new THREE.MeshStandardMaterial({ color: '#b5b0a6', roughness: 0.92, envMapIntensity: 0.3 }),
+  linen: new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.92, envMapIntensity: 0.3 }),
+  accent: new THREE.MeshStandardMaterial({ color: '#9c988e', roughness: 0.92, envMapIntensity: 0.3 }),
+  wood: new THREE.MeshStandardMaterial({ color: '#c2ad90', roughness: 0.65, envMapIntensity: 0.45 }),
+  white: new THREE.MeshStandardMaterial({ color: '#f1f0ed', roughness: 0.88, envMapIntensity: 0.32 }),
+  ceramic: new THREE.MeshStandardMaterial({ color: '#f4f4f1', roughness: 0.22, envMapIntensity: 0.7 }),
+  cabinet: new THREE.MeshStandardMaterial({ color: '#d5cfc3', roughness: 0.65, envMapIntensity: 0.4 }),
+  grey: new THREE.MeshStandardMaterial({ color: '#8d9093', roughness: 0.52, envMapIntensity: 0.45 }),
+  dark: new THREE.MeshStandardMaterial({ color: '#45484c', roughness: 0.55, envMapIntensity: 0.4 }),
+  metal: new THREE.MeshStandardMaterial({
+    color: '#d2d6da',
+    roughness: 0.18,
+    metalness: 0.88,
+    envMapIntensity: 1.1,
+  }),
+  mirror: new THREE.MeshStandardMaterial({
+    color: '#dce7ec',
+    roughness: 0.06,
+    metalness: 0.65,
+    envMapIntensity: 1.3,
+  }),
 }
 
 interface Part {
@@ -152,26 +163,26 @@ function buildParts(type: FurnitureType, [w, d, h]: [number, number, number]): P
               { pos: [0, h + 0.09, -d / 2 + wallT / 2 + 0.045], size: [0.028, 0.024, 0.11], material: 'metal' },
             ]
       return [
-        { pos: [0, baseH / 2, 0], size: [w, baseH, d], material: 'white' },
+        { pos: [0, baseH / 2, 0], size: [w, baseH, d], material: 'ceramic' },
         { pos: [0, baseH + 0.004, 0], size: [w - wallT * 2, 0.008, d - wallT * 2], material: 'grey' },
-        { pos: [0, wallY, -d / 2 + wallT / 2], size: [w, wallH, wallT], material: 'white' },
-        { pos: [0, wallY, d / 2 - wallT / 2], size: [w, wallH, wallT], material: 'white' },
-        { pos: [-w / 2 + wallT / 2, wallY, 0], size: [wallT, wallH, d - wallT * 2], material: 'white' },
-        { pos: [w / 2 - wallT / 2, wallY, 0], size: [wallT, wallH, d - wallT * 2], material: 'white' },
+        { pos: [0, wallY, -d / 2 + wallT / 2], size: [w, wallH, wallT], material: 'ceramic' },
+        { pos: [0, wallY, d / 2 - wallT / 2], size: [w, wallH, wallT], material: 'ceramic' },
+        { pos: [-w / 2 + wallT / 2, wallY, 0], size: [wallT, wallH, d - wallT * 2], material: 'ceramic' },
+        { pos: [w / 2 - wallT / 2, wallY, 0], size: [wallT, wallH, d - wallT * 2], material: 'ceramic' },
         ...tapParts,
       ]
     }
     case 'toilet':
       return [
-        { pos: [0, h * 0.44, 0.09], size: [w * 0.88, h * 0.88, d - 0.2], material: 'white' },
-        { pos: [0, h * 0.91, 0.09], size: [w * 0.92, h * 0.08, d - 0.18], material: 'white' },
-        { pos: [0, h * 0.95, -d / 2 + 0.09], size: [w, h * 1.9, 0.18], material: 'white' },
+        { pos: [0, h * 0.44, 0.09], size: [w * 0.88, h * 0.88, d - 0.2], material: 'ceramic' },
+        { pos: [0, h * 0.91, 0.09], size: [w * 0.92, h * 0.08, d - 0.18], material: 'ceramic' },
+        { pos: [0, h * 0.95, -d / 2 + 0.09], size: [w, h * 1.9, 0.18], material: 'ceramic' },
         { pos: [0, h * 1.9 + 0.008, -d / 2 + 0.09], size: [0.045, 0.016, 0.045], material: 'metal' },
       ]
     case 'sink':
       return [
         { pos: [0, h / 2, 0], size: [w, h, d], material: 'wood' },
-        { pos: [0, h + 0.02, 0], size: [w, 0.04, d], material: 'white' },
+        { pos: [0, h + 0.02, 0], size: [w, 0.04, d], material: 'ceramic' },
         { pos: [0, h + 0.043, 0.02], size: [w * 0.62, 0.006, d * 0.54], material: 'grey' },
         { pos: [0, h + 0.085, -d / 2 + 0.06], size: [0.025, 0.09, 0.025], material: 'metal' },
         { pos: [0, h + 0.125, -d / 2 + 0.1], size: [0.024, 0.02, 0.09], material: 'metal' },
